@@ -5,6 +5,7 @@ project_name="ai-dev-validate"
 host_port="${HOST_TTYD_PORT:-18761}"
 auth_header="${TTYD_AUTH_HEADER:-Cf-Access-Authenticated-User-Email}"
 build_platform="${DOCKER_BUILD_PLATFORM:-}"
+expected_bind_host="${TTYD_BIND_HOST:-0.0.0.0}"
 
 cleanup() {
   docker compose -p "${project_name}" down -v --remove-orphans >/dev/null 2>&1 || true
@@ -55,10 +56,10 @@ if [ "${runtime_uid}" = "0" ]; then
   exit 1
 fi
 
-echo "[validate] Verifying localhost-only port binding"
+echo "[validate] Verifying configured port binding"
 host_ip="$(docker inspect -f '{{(index (index .NetworkSettings.Ports "7681/tcp") 0).HostIp}}' "${container_id}")"
-if [ "${host_ip}" != "127.0.0.1" ]; then
-  echo "[validate] Expected 127.0.0.1 binding, got ${host_ip}" >&2
+if [ "${host_ip}" != "${expected_bind_host}" ]; then
+  echo "[validate] Expected ${expected_bind_host} binding, got ${host_ip}" >&2
   exit 1
 fi
 

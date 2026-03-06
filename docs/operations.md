@@ -3,9 +3,10 @@
 ## Deployment Contract
 
 - Coolify deploys this application on the Ubuntu VM.
-- The service listens on container port `7681` and binds only to `127.0.0.1` on the VM.
-- A separately managed shared `cloudflared` tunnel forwards your chosen hostname to `http://127.0.0.1:7681`.
+- The service listens on container port `7681` and binds to the VM's LAN interface by default.
+- A separately managed shared `cloudflared` tunnel forwards your chosen hostname to `http://192.168.1.197:7681`.
 - Cloudflare Access protects that hostname and injects `Cf-Access-Authenticated-User-Email`.
+- Because `cloudflared` is on a different device, the terminal must be reachable from that device over your internal network.
 
 ## Cloudflare Setup
 
@@ -14,7 +15,7 @@ Example tunnel ingress:
 ```yaml
 ingress:
   - hostname: devbox.example.com
-    service: http://127.0.0.1:7681
+    service: http://192.168.1.197:7681
   - service: http_status:404
 ```
 
@@ -30,8 +31,10 @@ Recommended Access policy:
 - Deployment type: Docker Compose
 - Public domain: none
 - Restart policy: `unless-stopped`
+- Set `TTYD_BIND_HOST=0.0.0.0` in Coolify so the separate tunnel host can reach the service
 - Suggested starting resources: 2 vCPU and 4 GiB RAM reserved for the app, increased if you compile large projects inside the workspace
 - Logs: review the deployment logs after each release and confirm the container reaches `healthy`
+- Prefer a host firewall rule that limits `7681/tcp` to the IP of your tunnel host instead of exposing it broadly to the whole LAN
 
 ## First-Time Login
 
@@ -84,6 +87,6 @@ After restoring credential volumes, redeploy the app and verify the CLI sessions
 1. Run `make validate` from the repo.
 2. Deploy from Coolify.
 3. Confirm the container status is `healthy`.
-4. Confirm the app is still bound only to `127.0.0.1`.
+4. Confirm the app is bound to the expected VM interface and reachable from the tunnel host at `192.168.1.197:7681`.
 5. Open the Cloudflare hostname and verify the terminal loads after Access authentication.
 6. Check that `claude`, `gemini`, and `codex` still start successfully inside the session.

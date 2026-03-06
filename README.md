@@ -1,12 +1,12 @@
 # Production-Ready AI CLI Dev Environment
 
-Coolify-deployable Docker container for Claude Code, Gemini CLI, and Codex CLI with OAuth session persistence, a browser terminal, and a deployment model designed for a private Cloudflare Tunnel plus Cloudflare Access.
+Coolify-deployable Docker container for Claude Code, Gemini CLI, and Codex CLI with OAuth session persistence, a browser terminal, and a deployment model designed for a Cloudflare Tunnel plus Cloudflare Access.
 
 ## Supported Production Topology
 
 - Coolify runs this Compose app on your Ubuntu VM.
-- The app binds `ttyd` only to `127.0.0.1` on the VM.
-- Your existing shared `cloudflared` tunnel routes a hostname to `http://127.0.0.1:7681`.
+- The app binds `ttyd` to the VM's LAN interface by default.
+- Your existing shared `cloudflared` tunnel routes a hostname to `http://192.168.1.197:7681`.
 - Cloudflare Access is the required identity layer in front of that hostname.
 
 This repo is not designed for direct internet exposure from Coolify. Do not attach a public Coolify domain to this service.
@@ -25,18 +25,19 @@ Plus `git`, `python3`, `tmux`, `vim`, `ripgrep`, `jq`, and common terminal tooli
 
 1. Add this repo to Coolify as a Docker Compose application.
 2. Do not assign a public domain in Coolify.
-3. Keep the default localhost bind so the service is only reachable on the VM:
+3. Use the default LAN bind so your separate tunnel host can reach the VM:
 
    ```env
-   TTYD_BIND_HOST=127.0.0.1
+   TTYD_BIND_HOST=0.0.0.0
    HOST_TTYD_PORT=7681
    TTYD_AUTH_HEADER=Cf-Access-Authenticated-User-Email
    TTYD_MAX_CLIENTS=1
    ```
 
 4. Deploy the application.
-5. Point your existing shared Cloudflare Tunnel at `http://127.0.0.1:7681`.
+5. Point your existing shared Cloudflare Tunnel at `http://192.168.1.197:7681`.
 6. Protect that hostname with a Cloudflare Access policy that only allows your identity.
+7. Restrict access to that VM port with your LAN firewall if possible so only the tunnel host can reach it.
 
 ## First Login
 
@@ -71,13 +72,14 @@ Run the full local validation flow before shipping changes:
 make validate
 ```
 
-That command validates Compose, builds the image, starts the stack on a temporary localhost port, waits for container health, verifies the app is running as a non-root user, and confirms the terminal responds through the expected auth-header path.
+That command validates Compose, builds the image, starts the stack on a temporary host port, waits for container health, verifies the app is running as a non-root user, checks the configured bind host, and confirms the terminal responds through the expected auth-header path.
 
 ## Operations Guide
 
 See [docs/operations.md](docs/operations.md) for:
 
 - Cloudflare Tunnel and Access setup expectations
+- LAN-exposed VM deployment expectations for a remote tunnel host
 - Coolify production settings
 - Backup and restore procedures for Docker volumes
 - Redeploy and verification checklist

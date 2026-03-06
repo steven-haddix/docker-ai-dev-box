@@ -23,7 +23,7 @@ services:
       - ssh-keys:/home/node/.ssh
 
     ports:
-      - "${TTYD_BIND_HOST:-127.0.0.1}:${HOST_TTYD_PORT:-7681}:7681"
+      - "${TTYD_BIND_HOST:-0.0.0.0}:${HOST_TTYD_PORT:-7681}:7681"
 
     labels:
       - "coolify.managed=true"
