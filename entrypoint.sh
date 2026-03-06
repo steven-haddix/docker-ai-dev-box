@@ -39,19 +39,29 @@ echo ""
 if [ "${WEB_TERMINAL:-true}" = "true" ]; then
   echo "  Starting web terminal on port ${TTYD_PORT:-7681}"
   echo ""
+  ttyd_args=(
+    --port "${TTYD_PORT:-7681}"
+    --interface 0.0.0.0
+    --max-clients "${TTYD_MAX_CLIENTS:-1}"
+    --writable
+    --title-format "AI Dev - %H"
+  )
+
+  if [ -n "${TTYD_AUTH_HEADER:-}" ]; then
+    ttyd_args+=(--auth-header "${TTYD_AUTH_HEADER}")
+  fi
+
+  if [ "${TTYD_CHECK_ORIGIN:-false}" = "true" ]; then
+    ttyd_args+=(--check-origin)
+  fi
+
   exec /usr/local/bin/ttyd \
-    --port "${TTYD_PORT:-7681}" \
-    --interface 0.0.0.0 \
-    --auth-header "${TTYD_AUTH_HEADER:-Cf-Access-Authenticated-User-Email}" \
-    --check-origin \
-    --max-clients "${TTYD_MAX_CLIENTS:-1}" \
-    --writable \
-    --title-format "AI Dev - %H" \
-    bash --login
+    "${ttyd_args[@]}" \
+    bash -il
 fi
 
 if [ "$#" -eq 0 ]; then
-  set -- bash --login
+  set -- bash -il
 fi
 
 exec "$@"

@@ -3,7 +3,6 @@ set -Eeuo pipefail
 
 project_name="ai-dev-validate"
 host_port="${HOST_TTYD_PORT:-18761}"
-auth_header="${TTYD_AUTH_HEADER:-Cf-Access-Authenticated-User-Email}"
 build_platform="${DOCKER_BUILD_PLATFORM:-}"
 expected_bind_host="${TTYD_BIND_HOST:-0.0.0.0}"
 
@@ -64,6 +63,6 @@ if [ "${host_ip}" != "${expected_bind_host}" ]; then
 fi
 
 echo "[validate] Verifying terminal endpoint"
-curl -fsS -H "${auth_header}: validation" "http://127.0.0.1:${host_port}/" >/dev/null
+curl -fsS "http://127.0.0.1:${host_port}/" >/dev/null
 
 echo "[validate] Validation completed successfully"

@@ -5,8 +5,9 @@
 - Coolify deploys this application on the Ubuntu VM.
 - The service listens on container port `7681` and binds to the VM's LAN interface by default.
 - A separately managed shared `cloudflared` tunnel forwards your chosen hostname to `http://192.168.1.197:7681`.
-- Cloudflare Access protects that hostname and injects `Cf-Access-Authenticated-User-Email`.
+- Cloudflare Access protects that hostname.
 - Because `cloudflared` is on a different device, the terminal must be reachable from that device over your internal network.
+- `ttyd` does not enforce its own auth header by default in this mode; trust is delegated to the Cloudflare layer.
 
 ## Cloudflare Setup
 

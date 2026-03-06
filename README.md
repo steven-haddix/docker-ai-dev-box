@@ -8,6 +8,7 @@ Coolify-deployable Docker container for Claude Code, Gemini CLI, and Codex CLI w
 - The app binds `ttyd` to the VM's LAN interface by default.
 - Your existing shared `cloudflared` tunnel routes a hostname to `http://192.168.1.197:7681`.
 - Cloudflare Access is the required identity layer in front of that hostname.
+- `ttyd` itself does not require an auth header by default; access control is delegated to Cloudflare.
 
 This repo is not designed for direct internet exposure from Coolify. Do not attach a public Coolify domain to this service.
 
@@ -30,8 +31,9 @@ Plus `git`, `python3`, `tmux`, `vim`, `ripgrep`, `jq`, and common terminal tooli
    ```env
    TTYD_BIND_HOST=0.0.0.0
    HOST_TTYD_PORT=7681
-   TTYD_AUTH_HEADER=Cf-Access-Authenticated-User-Email
    TTYD_MAX_CLIENTS=1
+   TTYD_AUTH_HEADER=
+   TTYD_CHECK_ORIGIN=false
    ```
 
 4. Deploy the application.
@@ -72,7 +74,7 @@ Run the full local validation flow before shipping changes:
 make validate
 ```
 
-That command validates Compose, builds the image, starts the stack on a temporary host port, waits for container health, verifies the app is running as a non-root user, checks the configured bind host, and confirms the terminal responds through the expected auth-header path.
+That command validates Compose, builds the image, starts the stack on a temporary host port, waits for container health, verifies the app is running as a non-root user, checks the configured bind host, and confirms the terminal responds.
 
 ## Operations Guide
 

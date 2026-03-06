@@ -10,7 +10,8 @@ services:
       WEB_TERMINAL: ${WEB_TERMINAL:-true}
       TTYD_PORT: 7681
       TTYD_MAX_CLIENTS: ${TTYD_MAX_CLIENTS:-1}
-      TTYD_AUTH_HEADER: ${TTYD_AUTH_HEADER:-Cf-Access-Authenticated-User-Email}
+      TTYD_AUTH_HEADER: ${TTYD_AUTH_HEADER:-}
+      TTYD_CHECK_ORIGIN: ${TTYD_CHECK_ORIGIN:-false}
       TERM: xterm-256color
       COLORTERM: truecolor
 
