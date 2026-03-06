@@ -1,0 +1,114 @@
+FROM node:22-bookworm-slim@sha256:9c2c405e3ff9b9afb2873232d24bb06367d649aa3e6259cbe314da59578e81e9
+
+LABEL maintainer="Clarence Health Dev Environment"
+LABEL description="AI CLI Dev Container: Claude Code, Gemini CLI, Codex CLI + Web Terminal"
+
+ARG TARGETARCH
+ARG TTYD_VERSION=1.7.7
+ARG CLAUDE_CODE_VERSION=2.1.70
+ARG GEMINI_CLI_VERSION=0.32.1
+ARG CODEX_VERSION=0.111.0
+
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
+ENV HOME=/home/node
+ENV WORKSPACE=/workspace
+ENV PATH=/home/node/.local/bin:${PATH}
+
+# ── System dependencies ────────────────────────────────────────────────────────
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    fd-find \
+    git \
+    gnupg \
+    htop \
+    jq \
+    less \
+    locales \
+    nano \
+    openssh-client \
+    python3 \
+    python3-pip \
+    python3-venv \
+    ripgrep \
+    tini \
+    tmux \
+    unzip \
+    vim \
+    wget \
+    zip \
+    && locale-gen en_US.UTF-8 \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── Install ttyd (web terminal) ────────────────────────────────────────────────
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+      amd64) ttyd_arch="x86_64" ;; \
+      arm64) ttyd_arch="aarch64" ;; \
+      arm) ttyd_arch="armhf" ;; \
+      *) echo "Unsupported TARGETARCH: ${TARGETARCH}"; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/SHA256SUMS" -o /tmp/SHA256SUMS; \
+    curl -fsSL "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.${ttyd_arch}" -o /usr/local/bin/ttyd; \
+    grep "ttyd.${ttyd_arch}\$" /tmp/SHA256SUMS | sed "s#ttyd.${ttyd_arch}#/usr/local/bin/ttyd#" | sha256sum -c -; \
+    chmod +x /usr/local/bin/ttyd; \
+    rm -f /tmp/SHA256SUMS
+
+# ── Install AI CLI tools globally ──────────────────────────────────────────────
+RUN npm install -g \
+    "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+    "@google/gemini-cli@${GEMINI_CLI_VERSION}" \
+    "@openai/codex@${CODEX_VERSION}" \
+    && npm cache clean --force
+
+# ── Prepare persistent directories with node ownership ─────────────────────────
+RUN mkdir -p \
+    /workspace \
+    /home/node/.claude \
+    /home/node/.gemini \
+    /home/node/.codex \
+    /home/node/.config \
+    /home/node/.ssh \
+    && chown -R node:node /workspace /home/node/.claude /home/node/.gemini /home/node/.codex /home/node/.config /home/node/.ssh
+
+# ── Shell config ───────────────────────────────────────────────────────────────
+RUN cat >> /home/node/.bashrc <<'EOF'
+
+# ── AI CLI Dev Environment ──────────────────────────────────────────────────
+export WORKSPACE=/workspace
+export PATH="$HOME/.local/bin:$PATH"
+export CLAUDE_CONFIG_DIR="$HOME/.claude"
+export GEMINI_CONFIG_DIR="$HOME/.gemini"
+export CODEX_CONFIG_DIR="$HOME/.codex"
+
+alias ll='ls -la --color=auto'
+alias gs='git status'
+alias gc='git commit'
+alias gp='git push'
+alias gl='git log --oneline -20'
+
+echo ""
+echo "  AI Dev Environment"
+echo "  ─────────────────────────────────────"
+echo "  claude  -> Claude Code  (Anthropic)"
+echo "  gemini  -> Gemini CLI   (Google)"
+echo "  codex   -> Codex CLI    (OpenAI)"
+echo "  ─────────────────────────────────────"
+echo "  Workspace: /workspace"
+echo ""
+EOF
+
+COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
+
+VOLUME ["/home/node/.claude", "/home/node/.gemini", "/home/node/.codex", "/home/node/.config", "/home/node/.ssh", "/workspace"]
+
+WORKDIR /workspace
+EXPOSE 7681
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -fsS -H "Cf-Access-Authenticated-User-Email: healthcheck" http://127.0.0.1:7681/ >/dev/null || exit 1
+
+USER node
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]

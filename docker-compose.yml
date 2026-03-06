@@ -1,0 +1,49 @@
+services:
+  ai-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ai-dev-environment:latest
+    restart: unless-stopped
+
+    environment:
+      WEB_TERMINAL: ${WEB_TERMINAL:-true}
+      TTYD_PORT: 7681
+      TTYD_MAX_CLIENTS: ${TTYD_MAX_CLIENTS:-1}
+      TTYD_AUTH_HEADER: ${TTYD_AUTH_HEADER:-Cf-Access-Authenticated-User-Email}
+      TERM: xterm-256color
+      COLORTERM: truecolor
+
+    volumes:
+      - workspace:/workspace
+      - claude-credentials:/home/node/.claude
+      - gemini-credentials:/home/node/.gemini
+      - codex-credentials:/home/node/.codex
+      - xdg-config:/home/node/.config
+      - ssh-keys:/home/node/.ssh
+
+    ports:
+      - "${TTYD_BIND_HOST:-127.0.0.1}:${HOST_TTYD_PORT:-7681}:7681"
+
+    labels:
+      - "coolify.managed=true"
+
+volumes:
+  workspace:
+    name: ai-dev-box-workspace
+    driver: local
+  claude-credentials:
+    name: ai-dev-box-claude-credentials
+    driver: local
+  gemini-credentials:
+    name: ai-dev-box-gemini-credentials
+    driver: local
+  codex-credentials:
+    name: ai-dev-box-codex-credentials
+    driver: local
+  xdg-config:
+    name: ai-dev-box-xdg-config
+    driver: local
+  ssh-keys:
+    name: ai-dev-box-ssh-keys
+    driver: local
