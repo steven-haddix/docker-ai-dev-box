@@ -15,6 +15,8 @@ ENV LC_ALL=en_US.UTF-8
 ENV HOME=/home/node
 ENV WORKSPACE=/workspace
 ENV PATH=/home/node/.local/bin:${PATH}
+ENV XDG_CACHE_HOME=/home/node/.cache
+ENV XDG_DATA_HOME=/home/node/.local/share
 
 # ── System dependencies ────────────────────────────────────────────────────────
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -66,14 +68,17 @@ RUN npm install -g \
 RUN mkdir -p \
     /workspace \
     /home/node/.claude \
+    /home/node/.cache \
+    /home/node/.local/bin \
+    /home/node/.local/share \
     /home/node/.gemini \
     /home/node/.codex \
     /home/node/.config \
     /home/node/.ssh \
-    && chown -R node:node /workspace /home/node/.claude /home/node/.gemini /home/node/.codex /home/node/.config /home/node/.ssh
+    && chown -R node:node /workspace /home/node/.claude /home/node/.cache /home/node/.local /home/node/.gemini /home/node/.codex /home/node/.config /home/node/.ssh
 
 # ── Install Claude Code via Anthropic's native installer ─────────────────────
-RUN su node -s /bin/bash -c "set -e; export HOME=/home/node PATH=/home/node/.local/bin:\$PATH; curl -fsSL https://claude.ai/install.sh | bash -s -- ${CLAUDE_CODE_VERSION}; claude --version >/dev/null"
+RUN su node -s /bin/bash -c "set -e; export HOME=/home/node PATH=/home/node/.local/bin:\$PATH XDG_CACHE_HOME=/home/node/.cache XDG_DATA_HOME=/home/node/.local/share; curl -fsSL https://claude.ai/install.sh | bash -s -- ${CLAUDE_CODE_VERSION}; claude --version >/dev/null"
 
 # ── Shell config ───────────────────────────────────────────────────────────────
 RUN cat >> /home/node/.bashrc <<'EOF'
