@@ -39,6 +39,12 @@ Useful defaults:
 - `Ctrl-R`: fuzzy shell history search through `fzf`
 - `v`, `vi`, `vim`: open `nvim`
 - `ra`: open `ranger`
+- `tmux` mouse mode: on by default for pane switching, scrolling, and selection inside `tmux` copy mode
+
+Copy/paste note:
+
+- With `TTYD_TMUX_MOUSE=on`, mouse drag is handled by `tmux`, so use `tmux` copy mode for selection or try `Shift` while dragging in the browser.
+- Set `TTYD_TMUX_MOUSE=off` if you prefer normal browser drag-selection and local clipboard copy over `tmux` mouse support.
 
 ## Deploying To Coolify
 
@@ -52,6 +58,7 @@ Useful defaults:
    TTYD_MAX_CLIENTS=1
    TTYD_AUTH_HEADER=
    TTYD_CHECK_ORIGIN=false
+   TTYD_TMUX_MOUSE=on
    ```
 
 4. Deploy the application.

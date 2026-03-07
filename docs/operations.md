@@ -35,6 +35,7 @@ Recommended Access policy:
 - Set `TTYD_BIND_HOST=0.0.0.0` in Coolify so the separate tunnel host can reach the service
 - Optional: set `TTYD_SESSION_NAME` if you want the browser terminal to attach to a custom shared `tmux` session name
 - Optional: set `TTYD_FILE_BROWSER_CMD` if you want the right-hand `tmux` pane to open something other than `ranger /workspace`
+- Optional: set `TTYD_TMUX_MOUSE=off` if you want browser drag-selection instead of `tmux` mouse handling
 - Suggested starting resources: 2 vCPU and 4 GiB RAM reserved for the app, increased if you compile large projects inside the workspace
 - Logs: review the deployment logs after each release and confirm the container reaches `healthy`
 - Prefer a host firewall rule that limits `7681/tcp` to the IP of your tunnel host instead of exposing it broadly to the whole LAN
@@ -63,6 +64,12 @@ Shell quality-of-life defaults:
 - `Ctrl-R` fuzzy history through `fzf`
 - `v`, `vi`, `vim` mapped to `nvim`
 - `ra` mapped to `ranger`
+- `tmux` mouse mode defaults to `on`
+
+Copy/paste behavior:
+
+- When `TTYD_TMUX_MOUSE=on`, `tmux` captures mouse drag events. Use `tmux` copy mode or try `Shift` plus drag in the browser if your client supports bypassing mouse reporting.
+- When `TTYD_TMUX_MOUSE=off`, the browser can use normal drag-selection for local clipboard copy.
 
 ## Backup
 
