@@ -9,7 +9,7 @@ bootstrap_session() {
   tmux new-session -d -s "${session_name}" -n dev -c "${workspace}" /bin/bash -il 2>/dev/null || true
   tmux has-session -t "${session_name}" 2>/dev/null
 
-  tmux set-option -t "${session_name}" mouse on >/dev/null 2>&1 || true
+  tmux set-option -t "${session_name}" mouse off >/dev/null 2>&1 || true
   tmux set-option -t "${session_name}" history-limit 50000 >/dev/null 2>&1 || true
   tmux set-option -t "${session_name}" default-terminal "xterm-256color" >/dev/null 2>&1 || true
 
