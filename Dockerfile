@@ -5,9 +5,9 @@ LABEL description="AI CLI Dev Container: Claude Code, Gemini CLI, Codex CLI + We
 
 ARG TARGETARCH
 ARG TTYD_VERSION=1.7.7
-ARG CLAUDE_CODE_VERSION=2.1.70
-ARG GEMINI_CLI_VERSION=0.32.1
-ARG CODEX_VERSION=0.111.0
+ARG CLAUDE_CODE_VERSION=stable
+ARG GEMINI_CLI_VERSION=latest
+ARG CODEX_VERSION=latest
 
 ENV LANG=en_US.UTF-8
 ENV LANGUAGE=en_US:en
@@ -58,7 +58,6 @@ RUN set -eux; \
 
 # ── Install AI CLI tools globally ──────────────────────────────────────────────
 RUN npm install -g \
-    "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
     "@google/gemini-cli@${GEMINI_CLI_VERSION}" \
     "@openai/codex@${CODEX_VERSION}" \
     && npm cache clean --force
@@ -72,6 +71,9 @@ RUN mkdir -p \
     /home/node/.config \
     /home/node/.ssh \
     && chown -R node:node /workspace /home/node/.claude /home/node/.gemini /home/node/.codex /home/node/.config /home/node/.ssh
+
+# ── Install Claude Code via Anthropic's native installer ─────────────────────
+RUN su node -s /bin/bash -c "set -e; export HOME=/home/node PATH=/home/node/.local/bin:\$PATH; curl -fsSL https://claude.ai/install.sh | bash -s -- ${CLAUDE_CODE_VERSION}; claude --version >/dev/null"
 
 # ── Shell config ───────────────────────────────────────────────────────────────
 RUN cat >> /home/node/.bashrc <<'EOF'
