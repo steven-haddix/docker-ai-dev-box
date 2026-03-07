@@ -21,9 +21,11 @@ ENV XDG_DATA_HOME=/home/node/.local/share
 
 # ── System dependencies ────────────────────────────────────────────────────────
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash-completion \
     ca-certificates \
     curl \
     fd-find \
+    fzf \
     gh \
     git \
     gnupg \
@@ -32,12 +34,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     less \
     locales \
     nano \
+    neovim \
     openssh-client \
     python3 \
     python3-pip \
     python3-venv \
+    ranger \
     ripgrep \
     tini \
+    tree \
     tmux \
     unzip \
     vim \
@@ -94,10 +99,27 @@ export CODEX_CONFIG_DIR="$HOME/.codex"
 export GH_CONFIG_DIR="$HOME/.config/gh"
 
 alias ll='ls -la --color=auto'
+alias fd='fdfind'
 alias gs='git status'
 alias gc='git commit'
 alias gp='git push'
 alias gl='git log --oneline -20'
+alias v='nvim'
+alias vi='nvim'
+alias vim='nvim'
+alias ra='ranger'
+
+if [ -f /usr/share/bash-completion/bash_completion ]; then
+  . /usr/share/bash-completion/bash_completion
+fi
+
+if [ -f /usr/share/doc/fzf/examples/key-bindings.bash ]; then
+  . /usr/share/doc/fzf/examples/key-bindings.bash
+fi
+
+if [ -f /usr/share/doc/fzf/examples/completion.bash ]; then
+  . /usr/share/doc/fzf/examples/completion.bash
+fi
 
 echo ""
 echo "  AI Dev Environment"
@@ -106,12 +128,17 @@ echo "  claude  -> Claude Code  (Anthropic)"
 echo "  gemini  -> Gemini CLI   (Google)"
 echo "  codex   -> Codex CLI    (OpenAI)"
 echo "  gh      -> GitHub CLI   (GitHub)"
+echo "  nvim    -> Editor"
+echo "  ranger  -> File browser"
+echo "  tmux    -> Panes/session manager"
 echo "  ─────────────────────────────────────"
 echo "  Workspace: /workspace"
+echo "  Web layout: left shell, right file browser"
 echo ""
 EOF
 
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chmod=755 start-web-terminal.sh /usr/local/bin/start-web-terminal.sh
 
 VOLUME ["/home/node/.claude", "/home/node/.gemini", "/home/node/.codex", "/home/node/.config", "/home/node/.ssh", "/workspace"]
 

@@ -33,6 +33,8 @@ Recommended Access policy:
 - Public domain: none
 - Restart policy: `unless-stopped`
 - Set `TTYD_BIND_HOST=0.0.0.0` in Coolify so the separate tunnel host can reach the service
+- Optional: set `TTYD_SESSION_NAME` if you want the browser terminal to attach to a custom shared `tmux` session name
+- Optional: set `TTYD_FILE_BROWSER_CMD` if you want the right-hand `tmux` pane to open something other than `ranger /workspace`
 - Suggested starting resources: 2 vCPU and 4 GiB RAM reserved for the app, increased if you compile large projects inside the workspace
 - Logs: review the deployment logs after each release and confirm the container reaches `healthy`
 - Prefer a host firewall rule that limits `7681/tcp` to the IP of your tunnel host instead of exposing it broadly to the whole LAN
@@ -49,6 +51,18 @@ gh auth login
 ```
 
 These commands populate persistent Docker volumes and should only be needed once per environment.
+
+The default browser terminal opens a shared `tmux` session with:
+
+- left pane: login shell for AI CLIs and normal terminal work
+- right pane: `ranger /workspace`, returning to a shell after exit
+
+Shell quality-of-life defaults:
+
+- `Tab` completion through `bash-completion`
+- `Ctrl-R` fuzzy history through `fzf`
+- `v`, `vi`, `vim` mapped to `nvim`
+- `ra` mapped to `ranger`
 
 ## Backup
 

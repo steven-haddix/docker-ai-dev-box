@@ -3,9 +3,11 @@ set -Eeuo pipefail
 
 required_dirs=(
   "$HOME/.claude"
+  "$HOME/.cache"
   "$HOME/.gemini"
   "$HOME/.codex"
   "$HOME/.config"
+  "$HOME/.local"
   "$HOME/.ssh"
   "/workspace"
 )
@@ -56,7 +58,7 @@ if [ "${WEB_TERMINAL:-true}" = "true" ]; then
 
   exec /usr/local/bin/ttyd \
     "${ttyd_args[@]}" \
-    /bin/bash -il
+    /usr/local/bin/start-web-terminal.sh
 fi
 
 if [ "$#" -eq 0 ]; then

@@ -60,6 +60,9 @@ docker exec "${container_id}" test -x /bin/bash
 
 echo "[validate] Verifying CLI availability"
 docker exec "${container_id}" gh --version >/dev/null
+docker exec "${container_id}" nvim --version >/dev/null
+docker exec "${container_id}" ranger --version >/dev/null
+docker exec "${container_id}" tmux -V >/dev/null
 
 echo "[validate] Verifying configured port binding"
 host_ip="$(docker inspect -f '{{(index (index .NetworkSettings.Ports "7681/tcp") 0).HostIp}}' "${container_id}")"

@@ -1,6 +1,6 @@
 # Production-Ready AI CLI Dev Environment
 
-Coolify-deployable Docker container for Claude Code, Gemini CLI, Codex CLI, and GitHub CLI with OAuth session persistence, a browser terminal, and a deployment model designed for a Cloudflare Tunnel plus Cloudflare Access.
+Coolify-deployable Docker container for Claude Code, Gemini CLI, Codex CLI, and GitHub CLI with OAuth session persistence, shell completion, a browser terminal, and a deployment model designed for a Cloudflare Tunnel plus Cloudflare Access.
 
 ## Supported Production Topology
 
@@ -20,8 +20,25 @@ This repo is not designed for direct internet exposure from Coolify. Do not atta
 | Gemini CLI | `gemini` | `~/.gemini/` |
 | Codex CLI | `codex` | `~/.codex/` |
 | GitHub CLI | `gh` | `~/.config/gh/` |
+| Neovim | `nvim` | `~/.config/nvim/` |
+| Ranger | `ranger` | `~/.config/ranger/` |
+| Tmux | `tmux` | in-memory session |
 
-Plus `git`, `python3`, `tmux`, `vim`, `ripgrep`, `jq`, and common terminal tooling.
+Plus `bash-completion`, `fzf`, `git`, `python3`, `tree`, `ripgrep`, `jq`, and common terminal tooling.
+
+## Default Terminal Layout
+
+When opened through `ttyd`, the browser terminal starts a shared `tmux` session:
+
+- Left pane: interactive shell for `claude`, `codex`, `gemini`, `gh`, and normal terminal work
+- Right pane: `ranger` opened at `/workspace`, falling back to a shell when you quit it
+
+Useful defaults:
+
+- `Tab`: shell completion through `bash-completion`
+- `Ctrl-R`: fuzzy shell history search through `fzf`
+- `v`, `vi`, `vim`: open `nvim`
+- `ra`: open `ranger`
 
 ## Deploying To Coolify
 
@@ -65,7 +82,7 @@ This setup uses explicitly named Docker volumes on the Ubuntu VM:
 | `ai-dev-box-claude-credentials` | Claude Code session state |
 | `ai-dev-box-gemini-credentials` | Gemini CLI session state |
 | `ai-dev-box-codex-credentials` | Codex CLI session/config state |
-| `ai-dev-box-xdg-config` | Shared XDG config, including GitHub CLI auth in `~/.config/gh/` |
+| `ai-dev-box-xdg-config` | Shared XDG config, including GitHub CLI auth in `~/.config/gh/`, Neovim config, and Ranger config |
 | `ai-dev-box-ssh-keys` | SSH keys for Git access |
 
 ## Validation
