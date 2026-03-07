@@ -45,6 +45,7 @@ Open the Cloudflare-protected hostname and complete CLI sign-in inside the termi
 claude login
 gemini auth login
 codex
+gh auth login
 ```
 
 These commands populate persistent Docker volumes and should only be needed once per environment.
@@ -90,4 +91,4 @@ After restoring credential volumes, redeploy the app and verify the CLI sessions
 3. Confirm the container status is `healthy`.
 4. Confirm the app is bound to the expected VM interface and reachable from the tunnel host at `192.168.1.197:7681`.
 5. Open the Cloudflare hostname and verify the terminal loads after Access authentication.
-6. Check that `claude`, `gemini`, and `codex` still start successfully inside the session.
+6. Check that `claude`, `gemini`, `codex`, and `gh` still start successfully inside the session.

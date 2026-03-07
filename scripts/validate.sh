@@ -58,6 +58,9 @@ fi
 echo "[validate] Verifying shell path for ttyd"
 docker exec "${container_id}" test -x /bin/bash
 
+echo "[validate] Verifying CLI availability"
+docker exec "${container_id}" gh --version >/dev/null
+
 echo "[validate] Verifying configured port binding"
 host_ip="$(docker inspect -f '{{(index (index .NetworkSettings.Ports "7681/tcp") 0).HostIp}}' "${container_id}")"
 if [ "${host_ip}" != "${expected_bind_host}" ]; then

@@ -15,6 +15,7 @@ ENV LC_ALL=en_US.UTF-8
 ENV HOME=/home/node
 ENV WORKSPACE=/workspace
 ENV PATH=/home/node/.local/bin:${PATH}
+ENV GH_CONFIG_DIR=/home/node/.config/gh
 ENV XDG_CACHE_HOME=/home/node/.cache
 ENV XDG_DATA_HOME=/home/node/.local/share
 
@@ -23,6 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     fd-find \
+    gh \
     git \
     gnupg \
     htop \
@@ -89,6 +91,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export CLAUDE_CONFIG_DIR="$HOME/.claude"
 export GEMINI_CONFIG_DIR="$HOME/.gemini"
 export CODEX_CONFIG_DIR="$HOME/.codex"
+export GH_CONFIG_DIR="$HOME/.config/gh"
 
 alias ll='ls -la --color=auto'
 alias gs='git status'
@@ -102,6 +105,7 @@ echo "  ────────────────────────
 echo "  claude  -> Claude Code  (Anthropic)"
 echo "  gemini  -> Gemini CLI   (Google)"
 echo "  codex   -> Codex CLI    (OpenAI)"
+echo "  gh      -> GitHub CLI   (GitHub)"
 echo "  ─────────────────────────────────────"
 echo "  Workspace: /workspace"
 echo ""

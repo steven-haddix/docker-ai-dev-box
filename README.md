@@ -1,6 +1,6 @@
 # Production-Ready AI CLI Dev Environment
 
-Coolify-deployable Docker container for Claude Code, Gemini CLI, and Codex CLI with OAuth session persistence, a browser terminal, and a deployment model designed for a Cloudflare Tunnel plus Cloudflare Access.
+Coolify-deployable Docker container for Claude Code, Gemini CLI, Codex CLI, and GitHub CLI with OAuth session persistence, a browser terminal, and a deployment model designed for a Cloudflare Tunnel plus Cloudflare Access.
 
 ## Supported Production Topology
 
@@ -19,6 +19,7 @@ This repo is not designed for direct internet exposure from Coolify. Do not atta
 | Claude Code | `claude` | `~/.claude/` |
 | Gemini CLI | `gemini` | `~/.gemini/` |
 | Codex CLI | `codex` | `~/.codex/` |
+| GitHub CLI | `gh` | `~/.config/gh/` |
 
 Plus `git`, `python3`, `tmux`, `vim`, `ripgrep`, `jq`, and common terminal tooling.
 
@@ -49,6 +50,7 @@ Authenticate each CLI once inside the browser terminal:
 claude login
 gemini auth login
 codex
+gh auth login
 ```
 
 The resulting session/config state persists in Docker volumes and survives restarts and redeploys.
@@ -63,7 +65,7 @@ This setup uses explicitly named Docker volumes on the Ubuntu VM:
 | `ai-dev-box-claude-credentials` | Claude Code session state |
 | `ai-dev-box-gemini-credentials` | Gemini CLI session state |
 | `ai-dev-box-codex-credentials` | Codex CLI session/config state |
-| `ai-dev-box-xdg-config` | Shared XDG config |
+| `ai-dev-box-xdg-config` | Shared XDG config, including GitHub CLI auth in `~/.config/gh/` |
 | `ai-dev-box-ssh-keys` | SSH keys for Git access |
 
 ## Validation
