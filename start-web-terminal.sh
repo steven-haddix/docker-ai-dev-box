@@ -5,21 +5,23 @@ workspace="${WORKSPACE:-/workspace}"
 session_name="${TTYD_SESSION_NAME:-devbox}"
 browser_cmd="${TTYD_FILE_BROWSER_CMD:-ranger ${workspace}}"
 
-create_session() {
-  tmux start-server
-  tmux set-option -g mouse on
-  tmux set-option -g history-limit 50000
-  tmux set-option -g default-terminal "xterm-256color"
+bootstrap_session() {
+  tmux new-session -d -s "${session_name}" -n dev -c "${workspace}" /bin/bash -il 2>/dev/null || true
+  tmux has-session -t "${session_name}" 2>/dev/null
 
-  tmux new-session -d -s "${session_name}" -n dev -c "${workspace}" /bin/bash -il
-  tmux split-window -h -t "${session_name}:dev" -c "${workspace}" "/bin/bash -il -c '${browser_cmd}; exec /bin/bash -il'"
-  tmux select-layout -t "${session_name}:dev" main-vertical
-  tmux resize-pane -t "${session_name}:dev.0" -x 48
-  tmux select-pane -t "${session_name}:dev.0"
+  tmux set-option -t "${session_name}" mouse on >/dev/null 2>&1 || true
+  tmux set-option -t "${session_name}" history-limit 50000 >/dev/null 2>&1 || true
+  tmux set-option -t "${session_name}" default-terminal "xterm-256color" >/dev/null 2>&1 || true
+
+  pane_count="$(tmux display-message -p -t "${session_name}:dev" '#{window_panes}' 2>/dev/null || echo 0)"
+  if [ "${pane_count}" -lt 2 ]; then
+    tmux split-window -h -l 40 -t "${session_name}:dev" -c "${workspace}" "/bin/bash -il -c '${browser_cmd}; exec /bin/bash -il'"
+    tmux select-pane -t "${session_name}:dev.0" >/dev/null 2>&1 || true
+  fi
 }
 
-if ! tmux has-session -t "${session_name}" 2>/dev/null; then
-  create_session
+if command -v tmux >/dev/null 2>&1 && bootstrap_session; then
+  exec tmux attach-session -t "${session_name}"
 fi
 
-exec tmux attach-session -t "${session_name}"
+exec /bin/bash -il
