@@ -57,11 +57,11 @@ if [ "${WEB_TERMINAL:-true}" = "true" ]; then
 
   exec /usr/local/bin/ttyd \
     "${ttyd_args[@]}" \
-    bash -il
+    /bin/bash -il
 fi
 
 if [ "$#" -eq 0 ]; then
-  set -- bash -il
+  set -- /bin/bash -il
 fi
 
 exec "$@"
