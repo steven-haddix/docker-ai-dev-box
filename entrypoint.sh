@@ -44,7 +44,6 @@ if [ "${WEB_TERMINAL:-true}" = "true" ]; then
     --interface 0.0.0.0
     --max-clients "${TTYD_MAX_CLIENTS:-1}"
     --writable
-    --title-format "AI Dev - %H"
   )
 
   if [ -n "${TTYD_AUTH_HEADER:-}" ]; then
