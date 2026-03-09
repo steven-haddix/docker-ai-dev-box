@@ -20,6 +20,8 @@ This repo is not designed for direct internet exposure from Coolify. Do not atta
 | Gemini CLI | `gemini` | `~/.gemini/` |
 | Codex CLI | `codex` | `~/.codex/` |
 | GitHub CLI | `gh` | `~/.config/gh/` |
+| Node.js | `node`, `npm`, `npx` | image-provided |
+| Bun | `bun` | `~/.bun/` |
 | Neovim | `nvim` | `~/.config/nvim/` |
 | Ranger | `ranger` | `~/.config/ranger/` |
 | Tmux | `tmux` | in-memory session |
@@ -30,7 +32,7 @@ Plus `bash-completion`, `fzf`, `git`, `python3`, `tree`, `ripgrep`, `jq`, and co
 
 When opened through `ttyd`, the browser terminal starts a shared `tmux` session:
 
-- Left pane: interactive shell for `claude`, `codex`, `gemini`, `gh`, and normal terminal work
+- Left pane: interactive shell for `claude`, `codex`, `gemini`, `gh`, `node`, `npm`, `npx`, `bun`, and normal terminal work
 - Right pane: `ranger` opened at `/workspace`, falling back to a shell when you quit it
 
 Useful defaults:
@@ -78,6 +80,13 @@ gh auth login
 ```
 
 The resulting session/config state persists in Docker volumes and survives restarts and redeploys.
+
+JavaScript/TypeScript projects can then use either runtime directly:
+
+```bash
+bun install
+bun test
+```
 
 ## Persistence Model
 
