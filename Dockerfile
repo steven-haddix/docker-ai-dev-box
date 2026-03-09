@@ -8,13 +8,15 @@ ARG TTYD_VERSION=1.7.7
 ARG CLAUDE_CODE_VERSION=stable
 ARG GEMINI_CLI_VERSION=latest
 ARG CODEX_VERSION=latest
+ARG BUN_VERSION=1.2.5
 
 ENV LANG=en_US.UTF-8
 ENV LANGUAGE=en_US:en
 ENV LC_ALL=en_US.UTF-8
 ENV HOME=/home/node
 ENV WORKSPACE=/workspace
-ENV PATH=/home/node/.local/bin:${PATH}
+ENV BUN_INSTALL=/home/node/.bun
+ENV PATH=/home/node/.bun/bin:/home/node/.local/bin:${PATH}
 ENV GH_CONFIG_DIR=/home/node/.config/gh
 ENV XDG_CACHE_HOME=/home/node/.cache
 ENV XDG_DATA_HOME=/home/node/.local/share
@@ -71,9 +73,13 @@ RUN npm install -g \
     "@openai/codex@${CODEX_VERSION}" \
     && npm cache clean --force
 
+# ── Install Bun for workspace package installs and test runs ───────────────────
+RUN su node -s /bin/bash -c "set -e; export HOME=/home/node BUN_INSTALL=/home/node/.bun PATH=/home/node/.bun/bin:/home/node/.local/bin:\$PATH; curl -fsSL https://bun.sh/install | bash -s -- bun-v${BUN_VERSION}; bun --version >/dev/null"
+
 # ── Prepare persistent directories with node ownership ─────────────────────────
 RUN mkdir -p \
     /workspace \
+    /home/node/.bun \
     /home/node/.claude \
     /home/node/.cache \
     /home/node/.local/bin \
@@ -82,7 +88,7 @@ RUN mkdir -p \
     /home/node/.codex \
     /home/node/.config \
     /home/node/.ssh \
-    && chown -R node:node /workspace /home/node/.claude /home/node/.cache /home/node/.local /home/node/.gemini /home/node/.codex /home/node/.config /home/node/.ssh
+    && chown -R node:node /workspace /home/node/.bun /home/node/.claude /home/node/.cache /home/node/.local /home/node/.gemini /home/node/.codex /home/node/.config /home/node/.ssh
 
 # ── Install Claude Code via Anthropic's native installer ─────────────────────
 RUN su node -s /bin/bash -c "set -e; export HOME=/home/node PATH=/home/node/.local/bin:\$PATH XDG_CACHE_HOME=/home/node/.cache XDG_DATA_HOME=/home/node/.local/share; curl -fsSL https://claude.ai/install.sh | bash -s -- ${CLAUDE_CODE_VERSION}; claude --version >/dev/null"
@@ -92,7 +98,8 @@ RUN cat >> /home/node/.bashrc <<'EOF'
 
 # ── AI CLI Dev Environment ──────────────────────────────────────────────────
 export WORKSPACE=/workspace
-export PATH="$HOME/.local/bin:$PATH"
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$HOME/.local/bin:$PATH"
 export CLAUDE_CONFIG_DIR="$HOME/.claude"
 export GEMINI_CONFIG_DIR="$HOME/.gemini"
 export CODEX_CONFIG_DIR="$HOME/.codex"
@@ -128,6 +135,8 @@ echo "  claude  -> Claude Code  (Anthropic)"
 echo "  gemini  -> Gemini CLI   (Google)"
 echo "  codex   -> Codex CLI    (OpenAI)"
 echo "  gh      -> GitHub CLI   (GitHub)"
+echo "  node    -> Node.js runtime"
+echo "  bun     -> Bun runtime/package manager"
 echo "  nvim    -> Editor"
 echo "  ranger  -> File browser"
 echo "  tmux    -> Panes/session manager"
